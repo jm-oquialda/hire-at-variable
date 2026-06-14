@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VAriable — How we work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#143A2E;
+    --pine-deep:#0F2C23;
+    --paper:#F7F4EC;
+    --paper-2:#FBF9F3;
+    --ink:#1A201C;
+    --gold:#D99A2B;
+    --gold-soft:#E9C46A;
+    --sage:#E6EADF;
+    --line:#DAD3C3;
+    --muted:#6A6F65;
+    --muted-on-dark:#A9B6AC;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Hanken Grotesk",system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-0.02em;line-height:1.05;margin:0;}
+  p{margin:0;}
+  a{color:inherit;}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px;}
+
+  .eyebrow{
+    font-family:"Space Mono",monospace;
+    font-size:12px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0;
+  }
+  .eyebrow.on-paper{color:#A07417;}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    background:rgba(20,58,46,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .brand{
+    font-family:"Bricolage Grotesque",sans-serif;
+    font-weight:800;font-size:21px;letter-spacing:-0.01em;color:var(--paper);
+    text-decoration:none;display:inline-flex;align-items:center;
+  }
+  .brand .mark{
+    font-family:"Space Mono",monospace;font-weight:700;
+    color:var(--pine-deep);background:var(--gold);
+    width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:15px;
+  }
+  .va{color:var(--gold-soft);}
+  .nav-links{display:flex;gap:26px;font-family:"Space Mono",monospace;font-size:12.5px;letter-spacing:0.06em;}
+  .nav-links a{color:var(--muted-on-dark);text-decoration:none;transition:color .2s;}
+  .nav-links a:hover{color:var(--gold-soft);}
+  @media(max-width:680px){.nav-links{display:none;}}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:
+      radial-gradient(120% 90% at 85% -10%, rgba(217,154,43,0.14), transparent 60%),
+      linear-gradient(180deg,var(--pine) 0%, var(--pine-deep) 100%);
+    color:var(--paper);
+    padding:88px 0 96px;
+    overflow:hidden;
+    position:relative;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center;}
+  @media(max-width:840px){.hero-grid{grid-template-columns:1fr;gap:40px;}}
+  .hero h1{
+    font-size:clamp(38px,6vw,62px);
+    color:var(--paper);
+    margin:18px 0 22px;
+  }
+  .hero h1 .accent{color:var(--gold-soft);}
+  .hero-sub{color:#D7E0D5;font-size:clamp(17px,2.1vw,19px);max-width:34ch;}
+  .hero-cta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+
+  .btn{
+    display:inline-block;font-family:"Hanken Grotesk",sans-serif;font-weight:600;font-size:16px;
+    padding:14px 26px;border-radius:999px;text-decoration:none;cursor:pointer;transition:transform .15s, box-shadow .2s, background .2s;border:none;
+  }
+  .btn-gold{background:var(--gold);color:var(--pine-deep);box-shadow:0 8px 22px -10px rgba(217,154,43,.7);}
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(217,154,43,.85);}
+  .btn-ghost{border:1px solid rgba(255,255,255,.28);color:var(--paper);padding:13px 24px;}
+  .btn-ghost:hover{border-color:var(--gold-soft);color:var(--gold-soft);}
+
+  /* equation signature device */
+  .equation{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:18px;
+    padding:30px 28px;
+    font-family:"Space Mono",monospace;
+  }
+  .equation .eq-line{
+    display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+    font-size:clamp(20px,3.6vw,28px);font-weight:700;color:var(--paper);
+  }
+  .equation .op{color:var(--gold);}
+  .equation .xvar{
+    color:var(--pine-deep);background:var(--gold-soft);border-radius:8px;
+    padding:2px 14px;display:inline-block;
+  }
+  .equation .eq-caption{
+    margin-top:18px;text-align:center;font-size:12px;letter-spacing:0.04em;
+    color:var(--muted-on-dark);text-transform:none;
+  }
+  .equation .eq-caption b{color:var(--gold-soft);}
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  .section{padding:78px 0;}
+  .section-head{max-width:640px;margin-bottom:46px;}
+  .section-head h2{font-size:clamp(28px,4vw,40px);margin:14px 0 0;}
+  .section-head p{color:var(--muted);margin-top:16px;font-size:18px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+  @media(max-width:760px){.steps{grid-template-columns:1fr;}}
+  .step{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:30px 26px;
+    transition:transform .2s, border-color .2s;
+  }
+  .step:hover{transform:translateY(-4px);border-color:var(--gold);}
+  .step .num{font-family:"Space Mono",monospace;font-size:13px;color:var(--gold);letter-spacing:0.1em;font-weight:700;}
+  .step h3{font-size:21px;margin:14px 0 10px;}
+  .step p{color:var(--muted);font-size:15.5px;}
+
+  /* ---------- PRICING ---------- */
+  .pricing{background:var(--sage);}
+  .price-card{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:20px;
+    display:grid;grid-template-columns:1fr 1.25fr;overflow:hidden;
+  }
+  @media(max-width:760px){.price-card{grid-template-columns:1fr;}}
+  .price-left{padding:40px 36px;background:var(--pine);color:var(--paper);}
+  .price-left .label{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold-soft);}
+  .price-amount{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:42px;line-height:1;margin:8px 0 5px;}
+  .price-amount span{font-size:16px;color:var(--muted-on-dark);font-weight:500;}
+  .price-left .terms{color:#D7E0D5;font-size:14.5px;margin-top:2px;}
+  .tier-name{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-soft);}
+  .tier-divider{height:1px;background:rgba(255,255,255,.14);margin:20px 0;}
+  .price-flex{
+    margin-top:24px;font-family:"Space Mono",monospace;font-size:12px;
+    color:var(--gold-soft);border-top:1px solid rgba(255,255,255,.14);padding-top:18px;line-height:1.5;
+  }
+  .price-right{padding:36px;}
+  .price-list{list-style:none;margin:0;padding:0;}
+  .price-list li{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);}
+  .price-list li:last-child{border-bottom:none;}
+  .price-list .k{font-weight:600;min-width:118px;flex-shrink:0;}
+  .price-list .v{color:var(--muted);font-size:15.5px;}
+
+  /* ---------- GUARANTEE ---------- */
+  .guarantee{background:var(--pine-deep);color:var(--paper);}
+  .guard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px;}
+  @media(max-width:760px){.guard-grid{grid-template-columns:1fr;}}
+  .guard{
+    background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px;padding:30px 26px;transition:border-color .2s, background .2s;
+  }
+  .guard:hover{border-color:var(--gold);background:rgba(217,154,43,0.06);}
+  .guard .chip{
+    font-family:"Space Mono",monospace;font-size:12px;font-weight:700;letter-spacing:0.08em;
+    color:var(--pine-deep);background:var(--gold-soft);border-radius:6px;padding:4px 10px;display:inline-block;
+  }
+  .guard h3{font-size:20px;margin:18px 0 10px;color:var(--paper);}
+  .guard p{color:#C5D0C6;font-size:15px;}
+  .guarantee .section-head h2{color:var(--paper);}
+  .guarantee .section-head p{color:var(--muted-on-dark);}
+
+  /* ---------- ONBOARDING / GETTING STARTED ---------- */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:54px;}
+  @media(max-width:820px){.split{grid-template-columns:1fr;gap:48px;}}
+  .checklist{list-style:none;margin:22px 0 0;padding:0;}
+  .checklist li{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);}
+  .checklist li:last-child{border-bottom:none;}
+  .checklist .tick{
+    color:var(--gold);font-family:"Space Mono",monospace;font-weight:700;flex-shrink:0;margin-top:1px;
+  }
+  .checklist .ct b{display:block;font-weight:600;margin-bottom:2px;}
+  .checklist .ct span{color:var(--muted);font-size:15px;}
+  .reassure{
+    margin-top:24px;background:var(--sage);border-left:3px solid var(--gold);
+    padding:16px 20px;border-radius:0 10px 10px 0;font-size:15.5px;color:#42493F;
+  }
+  .needlist{counter-reset:need;list-style:none;margin:22px 0 0;padding:0;}
+  .needlist li{display:flex;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);align-items:flex-start;}
+  .needlist li:last-child{border-bottom:none;}
+  .needlist li::before{
+    counter-increment:need;content:counter(need,decimal-leading-zero);
+    font-family:"Space Mono",monospace;font-size:13px;color:var(--gold);font-weight:700;flex-shrink:0;margin-top:2px;
+  }
+  .needlist .nt b{display:block;font-weight:600;}
+  .needlist .nt span{color:var(--muted);font-size:15px;}
+
+  /* ---------- CTA FOOTER ---------- */
+  .cta{
+    background:linear-gradient(180deg,var(--pine) 0%, var(--pine-deep) 100%);
+    color:var(--paper);text-align:center;padding:88px 0;
+  }
+  .cta h2{font-size:clamp(30px,5vw,48px);color:var(--paper);}
+  .cta p{color:#D7E0D5;margin:18px auto 32px;max-width:46ch;font-size:18px;}
+  .contact{
+    margin-top:30px;font-family:"Space Mono",monospace;font-size:13px;letter-spacing:0.06em;color:var(--muted-on-dark);
+  }
+  .contact b{color:var(--gold-soft);}
+  .foot{border-top:1px solid rgba(255,255,255,0.1);margin-top:64px;padding-top:26px;font-family:"Space Mono",monospace;font-size:12px;color:var(--muted-on-dark);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+  /* ---------- ROLES ---------- */
+  .roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  @media(max-width:860px){.roles-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:560px){.roles-grid{grid-template-columns:1fr;}}
+  .role{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:26px 24px;
+    transition:transform .2s, border-color .2s;
+  }
+  .role:hover{transform:translateY(-4px);border-color:var(--gold);}
+  .role .role-tag{font-family:"Space Mono",monospace;font-size:11.5px;letter-spacing:0.12em;color:#A07417;text-transform:uppercase;font-weight:700;}
+  .role h3{font-size:19px;margin:11px 0 13px;}
+  .role ul{list-style:none;margin:0;padding:0;}
+  .role ul li{font-size:14.5px;color:var(--muted);padding:5px 0 5px 18px;position:relative;}
+  .role ul li::before{content:"+";position:absolute;left:0;color:var(--gold);font-family:"Space Mono",monospace;font-weight:700;}
+  .roles-note{margin-top:34px;text-align:center;}
+  .roles-note p{max-width:62ch;margin:0 auto;color:var(--muted);font-size:16.5px;}
+  .roles-note a{color:#A07417;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(217,154,43,.45);transition:border-color .2s;}
+  .roles-note a:hover{border-bottom-color:var(--gold);}
+
+  /* ---------- WHY VARIABLE ---------- */
+  .why{background:var(--pine);color:var(--paper);}
+  .why .section-head h2{color:var(--paper);}
+  .why .section-head p{color:var(--muted-on-dark);}
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media(max-width:760px){.why-grid{grid-template-columns:1fr;}}
+  .why-card{
+    background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
+    border-radius:16px;padding:32px 28px;transition:border-color .2s, background .2s;
+  }
+  .why-card:hover{border-color:var(--gold);background:rgba(217,154,43,0.06);}
+  .why-card .wc-icon{
+    font-family:"Space Mono",monospace;font-weight:700;color:var(--pine-deep);background:var(--gold-soft);
+    width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .why-card h3{font-size:21px;margin:18px 0 10px;color:var(--paper);}
+  .why-card p{color:#C5D0C6;font-size:15.5px;}
+
+  /* ---------- contact links ---------- */
+  .contact a{color:var(--gold-soft);text-decoration:none;border-bottom:1px solid rgba(233,196,106,.4);transition:border-color .2s;}
+  .contact a:hover{border-bottom-color:var(--gold-soft);}
+
+  /* ---------- focus + motion ---------- */
+  a:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+  .reveal{opacity:0;transform:translateY(18px);}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s ease, transform .7s ease;}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;transition:none;}
+    .step:hover,.btn-gold:hover{transform:none;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span class="va">VA</span>riable</a>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#roles">Who you can hire</a>
+        <a href="#why">Why VAriable</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#start">Get started</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="reveal in">
+        <p class="eyebrow">Virtual assistant placement</p>
+        <h1>Give your best hours back to the work <span class="accent">only you can do.</span></h1>
+        <p class="hero-sub">VAriable places vetted virtual assistants with founders and small teams — matched to your workflow, onboarded for you, and backed by a two-week trial.</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#start">Start a placement</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+      </div>
+      <div class="equation reveal in">
+        <div class="eq-line">
+          <span>you</span><span class="op">+</span><span class="xvar">x</span><span class="op">=</span><span>your time back</span>
+        </div>
+        <p class="eq-caption"><b>x</b> = the assistant we match, vet, and onboard for you.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow on-paper">The process</p>
+        <h2>Three steps from overloaded to handled.</h2>
+        <p>We do the heavy lifting on sourcing, vetting, and setup — so your first day with a new assistant feels effortless.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <span class="num">01 — MATCH</span>
+          <h3>We learn your work</h3>
+          <p>Tell us what's on your plate. We source and vet candidates, then send you a shortlist suited to your tools and pace — no sifting through job boards.</p>
+        </div>
+        <div class="step reveal">
+          <span class="num">02 — ONBOARD</span>
+          <h3>We handle setup</h3>
+          <p>Contract, calendar invites, and your group chat are all handled. We run a guided onboarding session so everyone's aligned before day one.</p>
+        </div>
+        <div class="step reveal">
+          <span class="num">03 — RUN</span>
+          <h3>We stay in the loop</h3>
+          <p>Daily check-ins and end-of-day reports keep things moving. We adjust hours and scope as your needs change — that's the VAriable part.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="section" id="roles">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow on-paper">Who you can hire</p>
+        <h2>The right assistant for the work in front of you.</h2>
+        <p>Tell us the role and we'll match a vetted specialist. Most clients start with one and grow from there.</p>
+      </div>
+      <div class="roles-grid">
+        <div class="role reveal">
+          <span class="role-tag">Everyday operations</span>
+          <h3>General Virtual Assistant</h3>
+          <ul>
+            <li>Inbox &amp; calendar management</li>
+            <li>Scheduling &amp; travel booking</li>
+            <li>Data entry &amp; research</li>
+            <li>Document prep &amp; file organization</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Right hand</span>
+          <h3>Executive Assistant</h3>
+          <ul>
+            <li>Gatekeeping &amp; meeting prep</li>
+            <li>Project coordination &amp; follow-ups</li>
+            <li>Personal &amp; team task management</li>
+            <li>Reporting &amp; reminders</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Books &amp; finance</span>
+          <h3>Accounting &amp; Bookkeeping</h3>
+          <ul>
+            <li>Invoicing &amp; accounts payable/receivable</li>
+            <li>Expense tracking &amp; reconciliations</li>
+            <li>Payroll support</li>
+            <li>Monthly financial reporting</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Presence &amp; content</span>
+          <h3>Social Media</h3>
+          <ul>
+            <li>Content scheduling &amp; calendars</li>
+            <li>Community management &amp; replies</li>
+            <li>Simple graphics in Canva</li>
+            <li>Captions &amp; analytics reporting</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Pipeline &amp; growth</span>
+          <h3>Lead Generation &amp; Sales</h3>
+          <ul>
+            <li>Prospect list building</li>
+            <li>Cold &amp; warm outreach</li>
+            <li>CRM management &amp; appointment setting</li>
+            <li>Pipeline follow-up</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Front line</span>
+          <h3>Customer Support</h3>
+          <ul>
+            <li>Email &amp; chat support</li>
+            <li>Ticket handling &amp; order management</li>
+            <li>FAQ &amp; help-doc upkeep</li>
+            <li>Escalation routing</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Sites &amp; landing pages</span>
+          <h3>Web Design &amp; Development</h3>
+          <ul>
+            <li>Website &amp; landing page builds</li>
+            <li>WordPress, Webflow &amp; Shopify</li>
+            <li>Updates, fixes &amp; maintenance</li>
+            <li>Basic SEO setup</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Post-production</span>
+          <h3>Video &amp; Photo Editor</h3>
+          <ul>
+            <li>Short-form &amp; reel editing</li>
+            <li>Long-form &amp; podcast editing</li>
+            <li>Thumbnails &amp; captions</li>
+            <li>Photo retouching &amp; resizing</li>
+          </ul>
+        </div>
+        <div class="role reveal">
+          <span class="role-tag">Visual content</span>
+          <h3>Graphic Designer</h3>
+          <ul>
+            <li>Social &amp; ad creatives</li>
+            <li>Branding &amp; presentation decks</li>
+            <li>Marketing collateral</li>
+            <li>Canva &amp; Adobe Suite</li>
+          </ul>
+        </div>
+      </div>
+      <div class="roles-note reveal">
+        <p>Don't see the role you need? Whatever you're trying to fill — content writing, project management, e-commerce admin, and more — <a href="#start">tell us what you're looking for</a> and we'll help you find the right person for the position.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY VARIABLE -->
+  <section class="section why" id="why">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Why VAriable</p>
+        <h2>What we do differently.</h2>
+        <p>A capable assistant is the baseline. Here's what sets ours apart.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card reveal">
+          <span class="wc-icon">∑</span>
+          <h3>AI-equipped, by default</h3>
+          <p>We introduce our assistants to the newest AI tools for their role and train them to use them well — so routine work gets done faster, and you get more leverage out of every hour.</p>
+        </div>
+        <div class="why-card reveal">
+          <span class="wc-icon">⚡</span>
+          <h3>Built for startups and offices alike</h3>
+          <p>Our VAs are adapted to fast-moving startup setups on top of traditional office settings — comfortable with shifting priorities, ambiguity, and wearing several hats when the day calls for it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section pricing" id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow on-paper">Transparent pricing</p>
+        <h2>One clear rate. No surprises.</h2>
+        <p>Our standard engagement, with everything spelled out up front. Hours and scope can scale with you.</p>
+      </div>
+      <div class="price-card reveal">
+        <div class="price-left">
+          <span class="label">Choose your engagement</span>
+          <div class="tier-divider" style="margin-top:18px;"></div>
+          <div class="tier">
+            <div class="tier-name">Part-time</div>
+            <div class="price-amount">$800<span> / month</span></div>
+            <p class="terms">20 hrs / week · Monday to Friday</p>
+          </div>
+          <div class="tier-divider"></div>
+          <div class="tier">
+            <div class="tier-name">Full-time</div>
+            <div class="price-amount">$1,500<span> / month</span></div>
+            <p class="terms">40 hrs / week · Monday to Friday</p>
+          </div>
+          <div class="price-flex">Need something in between?<br>Scope scales up or down with your workload.</div>
+        </div>
+        <div class="price-right">
+          <ul class="price-list">
+            <li><span class="k">2-week trial</span><span class="v">50% off your first two weeks, paid in advance, so you can confirm the fit before committing long-term.</span></li>
+            <li><span class="k">Overtime</span><span class="v">$10/hr, billed only when you pre-approve it in writing.</span></li>
+            <li><span class="k">Billing</span><span class="v">One simple monthly invoice, paid via Wire or ACH transfer.</span></li>
+            <li><span class="k">Transfer fees</span><span class="v">We handle all payment processing and cover the transfer fees on your behalf.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUARANTEE -->
+  <section class="section guarantee" id="guarantee">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Low risk, by design</p>
+        <h2>You're covered three ways.</h2>
+        <p>We'd rather earn the long-term relationship than lock you into the wrong fit.</p>
+      </div>
+      <div class="guard-grid">
+        <div class="guard reveal">
+          <span class="chip">TRY FIRST</span>
+          <h3>A two-week trial at half price</h3>
+          <p>Start at 50% off and see the work in action before you commit to anything longer term.</p>
+        </div>
+        <div class="guard reveal">
+          <span class="chip">FREE REPLACEMENT</span>
+          <h3>Not the right fit? We'll rematch you</h3>
+          <p>If your assistant isn't working out after the two-week trial, we'll match you with a replacement at no extra cost.</p>
+        </div>
+        <div class="guard reveal">
+          <span class="chip">REFERRAL PERK</span>
+          <h3>Refer a business, lower your buyout</h3>
+          <p>Introduce another business that signs with us and we'll apply a discount toward your contract buyout if you ever choose to bring your assistant fully in-house.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONBOARDING + GETTING STARTED -->
+  <section class="section" id="start">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow on-paper">Before day one</p>
+        <h2 style="font-size:clamp(26px,3.6vw,34px);margin-top:12px;">What helps us prepare</h2>
+        <ul class="checklist">
+          <li><span class="tick">→</span><span class="ct"><b>Access &amp; logins</b><span>Any tools or accounts they'll need — or we can set up a shared password manager.</span></span></li>
+          <li><span class="tick">→</span><span class="ct"><b>A starter task list</b><span>A few first priorities or tasks to begin with.</span></span></li>
+          <li><span class="tick">→</span><span class="ct"><b>Processes &amp; examples</b><span>SOPs, templates, or examples of how you like things done — even rough notes help.</span></span></li>
+          <li><span class="tick">→</span><span class="ct"><b>Communication</b><span>We set up your group chat for check-ins and end-of-day reports — just share your preferred check-in time.</span></span></li>
+          <li><span class="tick">→</span><span class="ct"><b>Brand &amp; reference materials</b><span>Guidelines or samples for any client- or brand-facing work.</span></span></li>
+        </ul>
+        <div class="reassure">Don't worry if everything isn't perfectly documented — we walk through it all together during onboarding, and your assistant gets up to speed quickly.</div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow on-paper">To finalize</p>
+        <h2 style="font-size:clamp(26px,3.6vw,34px);margin-top:12px;">What we'll need from you</h2>
+        <ul class="needlist">
+          <li><span class="nt"><b>Final start date</b><span>When you'd like your assistant to begin.</span></span></li>
+          <li><span class="nt"><b>Onboarding date &amp; time</b><span>So we can send a calendar invite and get everyone aligned.</span></span></li>
+          <li><span class="nt"><b>Company legal name</b><span>For the contract.</span></span></li>
+          <li><span class="nt"><b>Company legal address</b><span>For the contract.</span></span></li>
+          <li><span class="nt"><b>Preferred working hours</b><span>We'll propose a window that overlaps your time zone, Monday to Friday — tell us if you'd like to adjust it.</span></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <footer class="cta">
+    <div class="wrap">
+      <p class="eyebrow" style="margin-bottom:16px;">Ready when you are</p>
+      <h2>Let's get your assistant set up.</h2>
+      <p>Send us the details above and we'll prepare your contract, schedule onboarding, and get everyone aligned.</p>
+      <a class="btn btn-gold" href="#start">Start a placement</a>
+      <p class="contact">Email <a href="mailto:hireatvariable@gmail.com">hireatvariable@gmail.com</a> · WhatsApp <a href="https://wa.me/639064909249">+63 906 490 9249</a></p>
+      <div class="wrap foot" style="padding-left:0;padding-right:0;">
+        <span><span class="va">VA</span>riable — VA placement studio</span>
+        <span>you + x = your time back</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // gentle scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:0.12});
+  document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
